@@ -1,5 +1,6 @@
 #include "flappy/Input.hpp"
 #include <SDL.h>
+#include <utility>
 
 namespace flappy {
 void Input::poll() {
@@ -12,6 +13,7 @@ void Input::poll() {
         } else if (event.type == SDL_KEYDOWN && !event.key.repeat) {
             switch (event.key.keysym.sym) {
             case SDLK_ESCAPE: quit_ = true; break;
+            case SDLK_F11: fullscreenToggle_ = !fullscreenToggle_; break;
             case SDLK_SPACE:
             case SDLK_p:
             case SDLK_PAUSE: pending_.push_back({ActionType::Pause}); break;
@@ -20,9 +22,18 @@ void Input::poll() {
             default: break;
             }
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
-            pending_.push_back({ActionType::Click, event.button.x, event.button.y});
+            // SDL 已将鼠标坐标换算到游戏画面。忽略画面外的留边。
+            const int x = event.button.x;
+            const int y = event.button.y;
+            if (x >= 0 && x < config::width && y >= 0 && y < config::height) {
+                pending_.push_back({ActionType::Click, x, y});
+            }
         }
     }
+}
+
+bool Input::takeFullscreenToggle() {
+    return std::exchange(fullscreenToggle_, false);
 }
 
 std::optional<Action> Input::take() {

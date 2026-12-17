@@ -23,11 +23,14 @@ SDL_Rect toSDL(Rect rect) {
 
 Renderer::Renderer(const std::filesystem::path& assets) {
     window_.reset(SDL_CreateWindow("Flappy Bird | C++", SDL_WINDOWPOS_CENTERED,
-        SDL_WINDOWPOS_CENTERED, config::width, config::height, 0));
+        SDL_WINDOWPOS_CENTERED, config::width, config::height, SDL_WINDOW_RESIZABLE));
     if (!window_) throw std::runtime_error(SDL_GetError());
     renderer_.reset(SDL_CreateRenderer(window_.get(), -1, SDL_RENDERER_ACCELERATED));
     if (!renderer_) renderer_.reset(SDL_CreateRenderer(window_.get(), -1, SDL_RENDERER_SOFTWARE));
     if (!renderer_) throw std::runtime_error(SDL_GetError());
+    if (SDL_RenderSetLogicalSize(renderer_.get(), config::width, config::height) != 0) {
+        throw std::runtime_error(SDL_GetError());
+    }
 
     // 只加载实际使用的图片，贴图由容器统一持有。
     std::vector<std::string> names{
@@ -54,6 +57,14 @@ Renderer::Renderer(const std::filesystem::path& assets) {
     for (int i = 0; i < 10; ++i) {
         digits_[i] = texture("number_score_0" + std::to_string(i));
         largeDigits_[i] = texture("font_0" + std::to_string(48 + i));
+    }
+}
+
+void Renderer::toggleFullscreen() {
+    const bool fullscreen = (SDL_GetWindowFlags(window_.get()) & SDL_WINDOW_FULLSCREEN) != 0;
+    const Uint32 mode = fullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP;
+    if (SDL_SetWindowFullscreen(window_.get(), mode) != 0) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_VIDEO, "Cannot switch fullscreen: %s", SDL_GetError());
     }
 }
 
@@ -160,7 +171,7 @@ void Renderer::interface(const GameState& state) const {
 }
 
 void Renderer::draw(const GameState& state) const {
-    SDL_SetRenderDrawColor(renderer_.get(), 80, 160, 200, 255);
+    SDL_SetRenderDrawColor(renderer_.get(), 0, 0, 0, 255);
     SDL_RenderClear(renderer_.get());
     tiled(state.night ? "bg_night" : "bg_day", state.backgroundOffset, 0);
     for (const auto& item : state.pipes) pipe(item);

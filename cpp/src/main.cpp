@@ -61,7 +61,8 @@ int run() {
     flappy::Renderer renderer(assets);
     flappy::Audio audio(assets);
     flappy::Input input;
-    std::cout << "Left click: flap | Space / P: pause | Esc: quit\nHighscore: " << scorePath << '\n';
+    std::cout << "Left click: flap | Space / P: pause | F11: fullscreen | Esc: quit\nHighscore: "
+              << scorePath << '\n';
 
     constexpr double step = 1.0 / flappy::config::fps;
     const double frequency = static_cast<double>(SDL_GetPerformanceFrequency());
@@ -73,6 +74,7 @@ int run() {
         previous = frameStart;
         input.poll();
         if (input.quitRequested()) break;
+        if (input.takeFullscreenToggle()) renderer.toggleFullscreen();
         while (accumulator >= step) {
             const auto before = game.state().scene;
             if (const auto action = input.take()) game.handle(*action);

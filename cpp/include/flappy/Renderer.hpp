@@ -15,6 +15,8 @@ public:
     explicit Renderer(const std::filesystem::path& assets);
     // 释放贴图后再销毁渲染器和窗口。
     ~Renderer() = default;
+    // 在当前显示器的全屏和窗口模式间切换，失败时记录 SDL 错误。
+    void toggleFullscreen();
     // 按只读游戏状态绘制完整画面，包含暂停遮罩和分数面板。
     void draw(const GameState& state) const;
 
